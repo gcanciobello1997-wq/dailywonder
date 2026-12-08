@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Wonder</title>
+<meta name="claude:search" content="A daily fun-fact app with a year of 365 true stories: each day unlocks one light read about space, nature and evolution, cool science, history, kind people, good plant-based news, TV and movies, or words and languages, with a photo or colourful cover. You guess the answer before reading, react, save favourites and keep a streak. It looks like a tear-off desk calendar with a bold blue header and a pink axolotl companion who changes outfits, plus a sticker book, a Sunday quiz, a wow meter, monthly letters and shareable story cards. Also called a fact of the day, daily almanac or curiosity calendar.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#2340d8"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Daily Wonder">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: curious, warm, a little playful — a friend who can't wait to tell you something.
+   IDEA: a tear-off desk calendar; each day you tear a page and find a story under it.
+   PICTURE: today's real photo, large, clipped to the calendar page, with the day number on the binding.
+   COLOUR and TYPE: cobalt binding #2340d8, white paper, sunflower accent #ffc933, one colour per topic; Young Serif titles, Figtree body.
+   LAYOUT: binding + date, page with photo, guess, reading; then the shelf of torn-off days. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1fb,#0d1230);--paper:light-dark(#ffffff,#161d45);--ink:light-dark(#141832,#eef0ff);--soft:light-dark(#555c7a,#aab0d6);--line:light-dark(#dde1f0,#2a3366);--blue:#2340d8;--sun:#ffc933;--space:#4d4dff;--evo:#1f9d55;--sci:#0b8fa6;--hist:#c46d12;--ppl:#e0417a;--veg:#4f9a22;--scr:#c22a45;--lang:#6a4bc4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}:root.night{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,14px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:22px 0 64px;position:relative}
+.top .wrap{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.day{font-family:"Young Serif",serif;font-size:clamp(72px,15vw,124px);line-height:.85}
+.when{flex:1;min-width:180px}
+.when b{display:block;font-size:22px;font-weight:800}
+.when span{opacity:.85}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.14);border-radius:99px;padding:6px 14px;font-weight:600;font-size:15px;white-space:nowrap}
+.pill i{font-style:normal;color:var(--sun)}
+.brand{width:100%;font-weight:800;letter-spacing:.02em;opacity:.9;font-size:15px;margin-bottom:4px}
+.rings{position:absolute;left:0;right:0;bottom:-14px;display:flex;justify-content:center;gap:clamp(40px,12vw,120px)}
+.rings span{width:16px;height:40px;border-radius:9px;background:linear-gradient(#cfd5ea,#8790b4);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+</style>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">Daily Wonder · one good thing to know, every day</div>
+    <div class="day" id="dNum">8</div>
+    <div class="when"><b id="dWeek">Tuesday</b><span id="dMonth">December 2026</span></div>
+    <div class="stats"><span class="pill">Streak <i id="streak">1</i> day</span><span class="pill">Collected <i id="count">1</i></span><button class="pill snd" id="sndB" aria-pressed="true">Sound on</button></div>
+    <div class="palrow" id="palrow"><div class="bub" id="bub" aria-live="polite">Hi!</div><button class="pal" id="pal" aria-label="Your axolotl friend. Tap to play"></button></div>
+  </div>
+  <div class="fx" id="fx" aria-hidden="true"></div>
+  <div class="rings"><span></span><span></span><span></span></div>
+</header>
+
+<style>
+.page{background:var(--paper);border-radius:6px 6px 18px 18px;box-shadow:0 18px 40px -18px rgba(20,24,60,.35);margin-top:-30px;position:relative;overflow:hidden}
+.page.tear{animation:tear .55s ease}
+@keyframes tear{0%{transform:translateY(14px) rotate(-1.2deg);opacity:.2}100%{transform:none;opacity:1}}
+.ph{position:relative;aspect-ratio:16/10;background:#000;max-height:62vh;width:100%}
+.ph img,.ph svg{width:100%;height:100%;object-fit:cover;display:block}
+.tag{position:absolute;left:14px;top:14px;background:var(--c);color:#fff;font-weight:800;font-size:14px;border-radius:99px;padding:5px 13px}
+.cred{position:absolute;right:10px;bottom:8px;font-size:13px;color:#fff;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:6px}
+.inner{padding:clamp(20px,4vw,40px)}
+.inner h2{font-size:clamp(30px,5vw,44px)}
+.hook{font-size:19px;color:var(--soft);margin:12px 0 0}
+.meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:14px;color:var(--soft)}
+</style>
+<main class="wrap">
+  <article class="page" id="page" aria-live="polite"></article>
+</main>
+
+<style>
+.guess{margin-top:26px;border:2px dashed var(--line);border-radius:14px;padding:18px}
+.guess h3{font-size:22px}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{text-align:left;min-height:48px;border-radius:12px;border:2px solid var(--line);background:transparent;padding:10px 14px;font-size:16px}
+.opt:hover{border-color:var(--c)}
+.opt.right{background:color-mix(in srgb,var(--evo) 16%,transparent);border-color:var(--evo)}
+.opt.wrong{background:color-mix(in srgb,var(--ppl) 14%,transparent);border-color:var(--ppl)}
+.opt:disabled{cursor:default}
+.verdict{margin:12px 0 0;font-weight:600}
+.skip{background:none;border:0;color:var(--soft);text-decoration:underline;padding:10px 0 0;min-height:44px}
+.read{margin-top:28px}
+.read p{margin:0 0 1em;max-width:66ch}
+.read.locked{display:none}
+.wow{display:flex;gap:16px;align-items:center;background:var(--c);color:#fff;border-radius:14px;padding:16px 18px;margin:6px 0 22px}
+.wow b{font-family:"Young Serif",serif;font-size:clamp(30px,6vw,42px);line-height:1;white-space:nowrap}
+.try{border-left:5px solid var(--sun);background:color-mix(in srgb,var(--sun) 14%,transparent);padding:14px 16px;border-radius:0 12px 12px 0;margin:6px 0 22px}
+.try strong{display:block;margin-bottom:4px}
+.blind{display:flex;justify-content:space-between;align-items:center;font:800 40px/1 Figtree,sans-serif;padding:14px 6px;max-width:420px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px}
+.btn{min-height:46px;border-radius:99px;border:2px solid var(--line);background:transparent;padding:8px 18px;font-weight:600}
+.btn.on{background:var(--sun);border-color:var(--sun);color:#141832}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}
+.sample{font-size:13px;color:var(--soft);margin-top:10px}
+</style>
+
+<style>
+.shelf{padding:46px 0 20px}
+.shelf h2{font-size:clamp(28px,4vw,36px)}
+.shelf p.sub{color:var(--soft);margin:6px 0 18px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{min-height:40px;border-radius:99px;border:2px solid var(--line);background:var(--paper);padding:4px 14px;font-size:15px;font-weight:600}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.tile{background:var(--paper);border-radius:12px;overflow:hidden;border:2px solid transparent;text-align:left;padding:0;display:flex;flex-direction:column}
+.tile:hover,.tile.cur{border-color:var(--c)}
+.tile img,.tile .ill{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#222}
+.tile div{padding:8px 10px 10px;font-size:14px;line-height:1.3}
+.tile small{display:block;color:var(--c);font-weight:800;margin-bottom:3px}
+.tile.lock{background:repeating-linear-gradient(135deg,var(--paper) 0 10px,color-mix(in srgb,var(--line) 60%,var(--paper)) 10px 20px);align-items:center;justify-content:center;min-height:150px;color:var(--soft);font-weight:600;cursor:default;text-align:center}
+.tile.lock span{font-family:"Young Serif",serif;font-size:40px;color:var(--blue);display:block}
+</style>
+<style>
+.top{overflow:visible}
+.fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.top .wrap{position:relative;z-index:1}
+.fx i{position:absolute;top:-12px;display:block;border-radius:50%;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(260px) rotate(320deg)}}
+.snd{border:0;color:#fff;cursor:pointer;min-height:34px}
+.palrow{display:flex;align-items:flex-end;gap:8px;margin-left:auto}
+.pal{width:clamp(96px,16vw,150px);aspect-ratio:240/260;background:none;border:0;padding:0;flex:none;margin-bottom:-6px}
+.pal svg{width:100%;height:100%;overflow:visible;display:block}
+.bub{background:#fff;color:#141832;border-radius:16px;padding:10px 14px;max-width:250px;font-size:15px;line-height:1.35;position:relative;margin-bottom:46px;box-shadow:0 6px 16px -8px rgba(0,0,0,.35)}
+.bub::after{content:"";position:absolute;right:-8px;bottom:14px;border:8px solid transparent;border-left-color:#fff;border-right:0}
+@media(max-width:600px){.palrow{width:100%;margin-left:0}.bub{flex:1;max-width:none;margin-bottom:34px}}
+.gill{transform-box:fill-box;animation:gill 2.6s ease-in-out infinite}
+.gill.r{animation-delay:-1.3s}
+@keyframes gill{0%,100%{transform:rotate(0)}50%{transform:rotate(-7deg)}}
+.tailw{transform-box:fill-box;transform-origin:0 50%;animation:tail 3s ease-in-out infinite}
+@keyframes tail{50%{transform:rotate(9deg)}}
+.pal.bounce svg{animation:bounce .7s ease}
+@keyframes bounce{0%,100%{transform:none}30%{transform:translateY(-18px) scale(1.05,.95)}60%{transform:translateY(0) scale(.95,1.05)}}
+.pal.shake svg{animation:shake .6s ease}
+@keyframes shake{20%{transform:rotate(-8deg)}50%{transform:rotate(6deg)}80%{transform:rotate(-3deg)}}
+.pal.spin svg{animation:spin .8s ease}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pal.dance svg{animation:dance 1.2s ease}
+@keyframes dance{20%{transform:translateX(-8px) rotate(-8deg)}40%{transform:translateX(8px) rotate(8deg)}60%{transform:translateX(-8px) rotate(-8deg)}80%{transform:translateX(8px) rotate(8deg)}}
+.page.wob{animation:wob .45s ease}
+@keyframes wob{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.xtra{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding-top:30px}
+.xtra .wide{grid-column:1/-1}
+@media(max-width:700px){.xtra{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border-radius:18px;padding:clamp(18px,3vw,26px);box-shadow:0 10px 30px -20px rgba(20,24,60,.4)}
+.card h2{font-size:26px;margin-bottom:6px}
+.card .sub{color:var(--soft);margin:0 0 14px;font-size:15px}
+.meter{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0}
+.meter span{height:26px;border-radius:8px;background:var(--line)}
+.meter span.on{background:var(--c)}
+.big{font-family:"Young Serif",serif;font-size:44px;line-height:1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;max-width:460px;margin:0 auto}
+.cal b{font-size:13px;color:var(--soft);font-weight:600}
+.cal div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:13px;color:var(--soft);border:2px dashed var(--line)}
+.cal div.st{border:0}
+.cal div.st svg{width:100%;height:100%}
+.cal div.td{border:2px solid var(--blue)}
+.cal div.no{border:0}
+.mnav{display:flex;align-items:center;gap:10px;margin:6px 0 12px}
+.mnav b{flex:1;text-align:center;font-size:18px}
+.mnav button{min-width:44px;min-height:44px;border-radius:50%;border:2px solid var(--line);background:transparent;font-size:18px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:18px}
+.badge{border-radius:14px;padding:10px;text-align:center;font-size:13px;line-height:1.3;border:2px solid var(--line)}
+.badge svg{width:54px;height:54px;display:block;margin:0 auto 6px}
+.badge.lock{opacity:.45;filter:grayscale(1)}
+.badge small{display:block;color:var(--soft)}
+.letters{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.modal{position:fixed;inset:0;background:rgba(10,12,40,.55);display:grid;place-items:center;z-index:40;padding:16px}
+.mbox{background:var(--paper);color:var(--ink);border-radius:20px;padding:24px;max-width:440px;width:100%;max-height:90vh;overflow:auto;animation:pop .35s ease}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.mbox h2{font-size:28px;margin-bottom:8px}
+.mbox label{display:block;font-weight:600;margin:14px 0 6px}
+.mbox input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:transparent;color:inherit}
+.mbox .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.mbox img{width:100%;border-radius:12px;display:block}
+.env{width:100%;max-width:300px;margin:6px auto 0;display:block;background:none;border:0;padding:0}
+.letter{font-family:"Young Serif",serif;font-size:18px;line-height:1.5;background:repeating-linear-gradient(transparent 0 27px,var(--line) 27px 28px);padding:4px 2px}
+.night{color-scheme:dark}
+.night .top{background:#141a4d}
+</style>
+<section class="wrap xtra" id="xtra">
+  <div class="card" id="wowCard"></div>
+  <div class="card" id="quizCard"></div>
+  <div class="card wide" id="stickCard"></div>
+</section>
+
+<section class="wrap shelf">
+  <h2>Your torn-off pages</h2>
+  <p class="sub">Every day you open the app, a new page unlocks and lands here to reread.</p>
+  <div class="filters" id="filters"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<style>
+.bonus{background:var(--ink);color:var(--paper);margin-top:30px;padding:40px 0 56px}
+.bonus h2{font-size:clamp(28px,4vw,36px)}
+.bonus p{max-width:62ch;opacity:.85}
+.bonus .chip{background:transparent;color:inherit;border-color:color-mix(in srgb,var(--paper) 35%,transparent)}
+.bonus .chip.on{background:var(--sun);color:#141832;border-color:var(--sun)}
+.bonus .btn.main{background:var(--sun);border-color:var(--sun);color:#141832;margin-top:14px}
+.bout{margin-top:22px;background:var(--paper);color:var(--ink);border-radius:16px;padding:22px;display:none}
+.bout h3{font-size:28px;margin-bottom:10px}
+.bout p{margin:0 0 1em;max-width:66ch;opacity:1}
+.note{font-size:13px;color:var(--soft)}
+</style>
+<section class="bonus" id="bonus" hidden>
+  <div class="wrap">
+    <h2>Can't wait until tomorrow?</h2>
+    <p>Pick a topic and Claude writes you a fresh bonus page right now. Only good news, never sports.</p>
+    <div class="filters" id="bTopics"></div>
+    <button class="btn main" id="bGo">Write me a bonus page</button>
+    <div class="bout" id="bOut" aria-live="polite"></div>
+  </div>
+</section>
+
+<script>
+{
+const T={space:["Space & universe","--space"],evo:["Evolution","--evo"],sci:["Wow science","--sci"],hist:["A bit of history","--hist"],ppl:["Wonderful people","--ppl"],veg:["Plant-based & vegan","--veg"],screen:["TV & movies","--scr"],lang:["Words & languages","--lang"]};
+const TOFU=`<svg class="ill" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of tofu blocks and a sprouting soybean"><rect width="400" height="250" fill="#e8f5da"/><circle cx="330" cy="60" r="70" fill="#ffc933" opacity=".55"/><rect x="0" y="190" width="400" height="60" fill="#4f9a22"/><g><rect x="70" y="120" width="120" height="80" rx="10" fill="#fffbef"/><rect x="70" y="120" width="120" height="16" rx="8" fill="#f1e6c4"/><rect x="150" y="140" width="100" height="62" rx="10" fill="#fff6dc"/><rect x="150" y="140" width="100" height="14" rx="7" fill="#eadbb0"/></g><path d="M300 192c0-40 4-70 0-92" stroke="#2f6b12" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M300 120c-30-6-48-26-46-46 26 0 44 18 46 46z" fill="#6cc23a"/><path d="M302 104c24-14 50-12 62 4-20 16-46 14-62-4z" fill="#8fd65a"/><ellipse cx="300" cy="196" rx="22" ry="12" fill="#d9b86a"/></svg>`;
+const F=[
+{t:"space",img:"hubble",cr:"NASA/ESA, Hubble",title:"The tiny dark patch that held 3,000 galaxies",hook:"In 1995 astronomers pointed their best telescope at 'nothing' for ten days. Nothing turned out to be everything.",
+g:{q:"The Hubble Deep Field covers a patch of sky about the size of…",o:["The full Moon","A tennis ball seen from 100 metres away","The whole Big Dipper"],a:1,y:"Tiny! Like a tennis ball across a football pitch, or a grain of sand held at arm's length."},
+wow:["~3,000","galaxies in one speck of 'empty' sky"],
+b:["In December 1995, Robert Williams, the director of the Space Telescope Science Institute, made a gamble that many colleagues thought was a waste. He used his own discretionary time to aim the Hubble Space Telescope at a dark, boring-looking spot near the Big Dipper, a place with no known stars or galaxies, and kept it staring there for about ten days.",
+"Hubble took over 340 exposures and stacked them into one image. When the picture came together, the 'empty' patch was crowded with roughly 3,000 galaxies: spirals, smudgy ellipticals, and strange, lumpy baby galaxies. Nearly every dot in the photo above is not a star but an entire galaxy, each one holding billions of stars.",
+"Here is the mind-bending part: because light takes time to travel, the faintest galaxies are seen as they were billions of years ago. The photo is a slice of time as much as space, like a core sample drilled through the history of the universe.",
+"Scientists later did the maths: if one tiny patch holds thousands of galaxies, the whole sky must hold hundreds of billions to trillions of them. The Hubble Ultra Deep Field (2004) and the James Webb Space Telescope have since gone even deeper, and every time, the darkness is full."]},
+{t:"hist",img:"orange",cr:"OpenCV sample photo",title:"The fruit came first, then the colour",hook:"For centuries, English had no word for orange. People simply called it 'yellow-red'.",
+g:{q:"Why is a robin called a 'robin redbreast' when its chest is clearly orange?",o:["Robins used to be redder","English didn't have the word 'orange' yet","It's a translation mistake from Latin"],a:1,y:"Exactly. 'Red' had to stretch to cover orange things, which is why we also say redheads and red deer."},
+wow:["~1500s","when 'orange' first named a colour in English"],
+b:["The word orange travelled a long road. It started as the Sanskrit nāraṅga, moved through Persian nārang and Arabic nāranj, and arrived in Spain as naranja. When it reached French and then English in the 1300s, it named the fruit only.",
+"Along the way something funny happened: 'a norange' was heard as 'an orange', and the n fell off. Spanish kept it, which is why naranja still starts with an n. The same slip turned 'a napron' into 'an apron'.",
+"Only around the early 1500s did English speakers start using orange as a colour word, borrowing it from the fruit that had become familiar in markets. Before that, the colour existed but had no name of its own. Old English used a word like 'geoluread', literally yellow-red. That's why some orange-ish things kept their 'red' names: the robin redbreast, red foxes, red deer and 'redheads'.",
+"Bonus: the sweet orange itself is not an ancient wild fruit. Genetic studies show it is a hybrid of two older citrus species, the giant pomelo and the mandarin. So the orange is a remix, and its name is a remix too."]},
+{t:"veg",img:"fruits",cr:"OpenCV sample photo",title:"One month of plants, a younger-looking body clock",hook:"A 2026 experiment found that a vegan month calmed inflammation and slowed two 'biological age' clocks.",
+g:{q:"In the study, how long did people eat a vegan diet before scientists saw changes?",o:["One month","One year","Five years"],a:0,y:"Just four weeks! That's what surprised the researchers most."},
+wow:["4 weeks","to see calmer immune signals"],
+b:["In August 2026, researchers at the University of California San Diego published a study in the journal MedComm that made a lot of plant-based people smile. They randomly assigned 48 healthy adults to eat either a vegan diet or a meat-rich diet for one month. Both diets had a similar number of calories, so any changes wouldn't just be from losing weight.",
+"Then they looked deep inside the blood: at more than 800,000 spots on the genome where small chemical tags (called methylation) switch genes on and off. These tags change as we age and are used to build 'epigenetic clocks' that estimate how old your body seems, not how many birthdays you've had.",
+"The results: on the vegan diet, the immune system shifted towards a less inflammatory state, with fewer inflammation-driving cells and more of the cells that keep the immune response in balance. Two health-focused clocks, called PhenoAge and GrimAge, suggested biological ageing slowed during that month.",
+"The scientists are careful: it was a small, short study, and longer ones are needed. But it fits nicely with a 2023 Stanford study on identical twins, where the twin who ate vegan for eight weeks ended up with lower 'bad' cholesterol and lower fasting insulin. Your fork, it seems, talks to your genes quickly."]},
+{t:"ppl",img:"",cr:"",title:"Grace Hopper taught computers to understand words",hook:"She found a real bug in a computer, carried 'nanoseconds' in her handbag, and changed how everyone writes code.",
+g:{q:"What did Grace Hopper hand out to explain how fast a nanosecond is?",o:["Tiny hourglasses","Pieces of wire about 30 cm long","Grains of rice"],a:1,y:"Yes! About 30 cm is how far light travels in one billionth of a second. She called them her nanoseconds."},
+wow:["30 cm","the length of one 'nanosecond' wire"],
+b:["In the 1940s, computers were room-sized machines that only understood numbers. Grace Hopper, a mathematician who joined the U.S. Navy during World War II, had a radical idea: what if people could write instructions in something closer to English, and the computer translated them itself?",
+"Experts told her computers couldn't do that. She built it anyway. In 1952 her team created one of the first compilers, a program that turns human-friendly code into machine instructions. Her work led to COBOL, a language that still quietly runs a lot of the world's banking and business systems today.",
+"She also starred in a famous little story. In 1947 her team found a real moth stuck inside the Harvard Mark II computer. They taped it into the logbook with the note 'First actual case of bug being found.' The word 'bug' already existed, but this page made it legendary. It's now in the Smithsonian.",
+"Hopper loved teaching. To explain a nanosecond, she handed out pieces of wire about 30 cm long, the distance light travels in a billionth of a second. She retired from the Navy at 79 as a rear admiral, and a U.S. Navy ship now carries her name. Her favourite motto: it's easier to ask forgiveness than permission."]},
+{t:"evo",img:"mandrill",cr:"Classic USC-SIPI test photo",title:"The mandrill's blue isn't paint, it's physics",hook:"The most colourful mammal on Earth makes its blue the same way the sky does: by bending light.",
+g:{q:"Where does the bright blue on a mandrill's face come from?",o:["Blue pigment in the skin","Tiny, neatly ordered collagen fibres that scatter light","Eating blue berries"],a:1,y:"Right! There's no blue pigment at all. It's structural colour."},
+wow:["800+","mandrills can travel together in one group"],
+b:["Mandrills live in the rainforests of central Africa and are the largest monkeys in the world. The adult males look like they were designed by an artist: a scarlet stripe down the nose, ridged blue cheeks, a golden beard, and an equally colourful rear end.",
+"Here's the surprise. Mammals basically can't make blue pigment. So in 2004, scientists studied mandrill skin under the microscope and found that the blue comes from collagen fibres arranged in an incredibly regular pattern. That order makes blue light bounce back while other colours cancel out. It's called structural colour, the same trick behind blue morpho butterflies and peacock feathers. The red, meanwhile, comes from blood flowing just under the skin.",
+"Why so flashy? Evolution! The colours are a kind of honest advertisement. The most dominant, healthy males have the brightest faces, and their colour can even fade if they lose status. Females pay attention, so brighter colours get passed on. Biologists call this sexual selection, and Darwin wrote a whole book about it.",
+"Mandrills are also impressively social: they gather in huge groups called hordes, sometimes with more than 800 individuals, which are among the largest gatherings of any monkey."]},
+{t:"sci",img:"coffee",cr:"Photo: Rachel Michetti (CC0)",title:"Why spilled coffee always dries into a ring",hook:"A drop of coffee secretly runs a tiny river system. Physicists needed until 1997 to explain it.",
+g:{q:"When a coffee drop dries, why do most grains end up at the edge?",o:["They're heavier and sink outward","Water rushes to the edge to replace what evaporates there, carrying grains with it","The cup's heat pushes them"],a:1,y:"Yes! The edge loses water fastest, so a little current flows outward and drops the grains there."},
+wow:["1997","the year the 'coffee ring effect' was explained"],
+b:["Put a drop of coffee on a table, wait, and you'll find a dark ring with a pale centre, not an even brown circle. Look closely at a dried drop of tea, wine or even watery paint and you'll see the same thing. It looks trivial, but it puzzled scientists for a long time.",
+"In 1997, a team of physicists at the University of Chicago published the answer in the journal Nature. Two things happen at once. First, the edge of the drop gets 'pinned' to the surface, so the drop can't shrink inward. Second, water evaporates fastest at the thin edge. To replace that lost water, liquid flows from the centre outward, a microscopic river, carrying coffee particles with it and dumping them at the rim.",
+"The fun twist came in 2011: researchers found that if the particles are stretched, like tiny rugby balls instead of spheres, they stick together at the surface and the ring disappears. The drop dries evenly.",
+"This matters far beyond your kitchen table. Engineers fight the coffee ring effect when printing electronics and painting surfaces smoothly, and medical researchers even use it on purpose to concentrate particles in cheap diagnostic tests."]},
+{t:"space",img:"moon",cr:"scikit-image sample photo",title:"The Moon is slowly drifting away from us",hook:"Every year the Moon moves a little farther from Earth. We know because astronauts left mirrors on it.",
+g:{q:"How much farther from Earth does the Moon move each year?",o:["About 3.8 cm, roughly how fast your fingernails grow","About 3.8 metres","About 380 km"],a:0,y:"Correct, about the speed your nails grow. Slow, but it adds up over billions of years."},
+wow:["3.8 cm","farther away each year"],
+b:["When the Apollo 11, 14 and 15 astronauts visited the Moon, they left behind panels of special mirrors called retroreflectors. They bounce light straight back to wherever it came from. For more than 50 years, observatories on Earth have fired laser pulses at them and timed how long the light takes to return, about 2.5 seconds for the round trip.",
+"Those measurements show the Moon is moving away from us by around 3.8 centimetres per year. The reason is tides. The Moon's gravity pulls Earth's oceans into bulges, and because Earth spins faster than the Moon orbits, those bulges sit slightly ahead of the Moon and give it a gentle forward tug, nudging it into a wider orbit.",
+"In return, Earth's spin slows down a tiny bit. Days are getting longer by a couple of milliseconds per century. It sounds like nothing, but in deep time it's huge: a 2020 study of growth rings in a fossil clam found that around 70 million years ago, at the time of the dinosaurs, a day lasted only about 23 and a half hours, and a year had 372 days.",
+"Tides are also why we always see the same face of the Moon. Long ago, Earth's pull slowed the Moon's spin until one day on the Moon matched one orbit."]},
+{t:"sci",img:"retina",cr:"Photo: Mikael Häggström (CC0)",title:"Your eye has a hole in its picture, and your brain paints over it",hook:"That bright spot in the photo is a real blind spot. You have one in each eye, right now.",
+g:{q:"Why do human eyes have a blind spot?",o:["The nerve cable leaves the eye through the retina, so there's no room for light sensors there","It's damage from looking at the Sun","Only some people have it"],a:0,y:"Yes. Our retina is wired 'backwards', so the cables have to exit through it."},
+wow:["1 photon","a rod cell can react to a single particle of light"],
+b:["The photo shows the back of a real human eye, the retina. The bright circle on the left is the optic disc, where about a million nerve fibres bundle together and leave the eye for the brain. There are no light-sensing cells there at all, so each of your eyes has a blind spot. You never notice it because your brain quietly fills the gap with whatever surrounds it.",
+"The reason is an evolutionary quirk. In vertebrate eyes the light-sensing cells sit at the back of the retina, and the wiring runs in front of them, so the cables have to punch through somewhere. Octopus eyes evolved separately and are wired the other way round, so they have no blind spot. Two solutions to the same problem.",
+"Our 'backwards' design isn't as clumsy as it sounds, though. In 2007 scientists found that special cells in the retina, called Müller cells, act like living optical fibres, guiding light through the wiring to the sensors.",
+"And the sensors are astonishing. Rod cells can respond to a single photon, the smallest possible amount of light. A 2016 experiment even suggested people can sometimes notice a single photon, just slightly better than a random guess."],
+try:`<strong>Find your blind spot</strong>Close your right eye and look at the <b>✕</b> with your left eye. Slowly move closer to or farther from the screen. At one distance the <b>●</b> vanishes!<div class="blind" aria-hidden="true"><span>●</span><span>✕</span></div>`},
+{t:"ppl",img:"F8",cr:"Photo: NASA · Public domain (the Mir space station, seen from Discovery on STS-63)",title:"Eileen Collins, the first woman to fly and command the Space Shuttle",hook:"She paid for flying lessons with part-time jobs, then piloted a spaceship and invited her heroes to watch.",
+g:{q:"Who did Eileen Collins invite to her first launch in 1995?",o:["Famous actors","Women from the 'Mercury 13' who were never allowed to fly to space","Her childhood teachers only"],a:1,y:"Yes! It was a beautiful thank-you to the pioneers who came before her."},
+wow:["1999","first woman to command a spacecraft for NASA"],
+b:["Eileen Collins grew up in Elmira, New York, in a family without much money. She loved planes, worked part-time jobs and saved up to pay for flying lessons, and went on to become a U.S. Air Force pilot and instructor.",
+"In 1995 she became the first woman ever to pilot the Space Shuttle, on mission STS-63, which flew close to the Russian space station Mir. For that launch she invited several women from the 'Mercury 13', a group who had passed tough astronaut tests in the early 1960s but were never allowed to go to space. Having them in the crowd was her way of saying: this flight is yours too.",
+"Four years later, in 1999, she became the first woman to command a Space Shuttle mission. Her crew on STS-93 launched the Chandra X-ray Observatory, a telescope that still studies black holes and exploding stars.",
+"In 2005 she commanded the first shuttle flight after the Columbia accident, a mission everyone was nervous about. On approach to the space station she flew a slow, full backflip with the shuttle so the station crew could photograph its heat shield for safety, a manoeuvre nobody had done before. She later said she wanted girls to know that they could do anything."]},
+{t:"evo",img:"cat",cr:"Photo: Stefan van der Walt (CC0)",title:"Cats can't taste sweet, and evolution explains why",hook:"Your cat ignoring your cake isn't snobbery. A gene for tasting sugar is simply broken.",
+g:{q:"Why don't cats care about sweet foods?",o:["Sugar is toxic to them","A gene needed for the sweet-taste sensor stopped working long ago","They can taste it, they just prefer salty"],a:1,y:"Yes. Their sweet receptor gene is a 'broken' fossil gene."},
+wow:["247","DNA letters missing from the cat's sweet gene"],
+b:["Taste works through tiny receptor proteins on the tongue. To taste sweet, mammals need two proteins that work as a pair, built from genes called Tas1r2 and Tas1r3.",
+"In 2005, researchers looked at these genes in cats, tigers and cheetahs. Tas1r3 was fine. But Tas1r2 had a chunk of 247 DNA letters missing, plus other errors that stop the protein from ever being made. Scientists call this kind of gene a pseudogene: a genetic fossil that still sits in the DNA but no longer does its job.",
+"Why would evolution let it break? Cats are strict carnivores. Their ancestors ate meat, which has almost no sugar, so there was no advantage to keeping the sweet detector working. When a gene stops mattering, random mutations pile up and nothing removes them. Use it or lose it, over millions of years.",
+"Later studies found the same story in other meat-eaters, like sea lions, otters and spotted hyenas: sweet taste lost independently, again and again. Meanwhile pandas, which are bears that switched to eating bamboo, show changes in other taste genes. What an animal eats leaves fingerprints right in its DNA."]},
+{t:"hist",img:"apple",cr:"OpenCV sample photo",title:"Newton's apple tree is still alive, and a piece of it went to space",hook:"The tree that inspired a story about gravity has outlived its owner by 300 years.",
+g:{q:"What happened to the original apple tree at Newton's home?",o:["It was cut down in 1700","It fell in a storm but re-rooted and is still growing","It was moved to London"],a:1,y:"Yes! It fell around 200 years ago, then sprouted again from where it lay."},
+wow:["350+","years old, still growing apples"],
+b:["Isaac Newton grew up at Woolsthorpe Manor in Lincolnshire, England. In 1666 he went home to escape the plague, and, as he told his friend William Stukeley many years later, the fall of an apple in the garden got him thinking: why does it always fall straight down? That question grew into his theory of universal gravitation. (No, the apple probably didn't bonk him on the head.)",
+"Amazingly, the very tree is still there. Around the early 1800s a storm knocked it over, but the fallen tree put down new roots and kept growing. You can visit it today, bent and twisty but alive, and it still produces apples of an old variety called Flower of Kent.",
+"Cuttings from it have been grafted onto trees all over the world, at universities and research centres. And the tree has even reached orbit. In 2010 a small piece of its wood flew on the Space Shuttle Atlantis with astronaut Piers Sellers, as part of the Royal Society's 350th birthday, and it floated in microgravity, where nothing falls at all.",
+"Later, British astronaut Tim Peake took seeds from the tree to the International Space Station in 2015. After returning to Earth, some of them were grown into saplings and planted, so there are now 'space apple trees' descended from Newton's."]},
+{t:"space",img:"rocket",cr:"SpaceX (CC0)",title:"A camera a million miles away photographs the whole Earth",hook:"This rocket carried a satellite to a point in space where gravity balances, so it can watch our planet's day side all the time.",
+g:{q:"Where does the DSCOVR satellite sit to watch the Earth?",o:["In low orbit, like the space station","At a balance point 1.5 million km away, between Earth and the Sun","On the Moon"],a:1,y:"Yes! It's called L1, about four times farther than the Moon."},
+wow:["1.5 million km","away, yet it sees the whole Earth at once"],
+b:["The photo shows a Falcon 9 rocket on the launch pad in February 2015. Its passenger was DSCOVR, the Deep Space Climate Observatory, headed for a very special spot called Lagrange point 1, or L1.",
+"L1 is where the pull of the Sun and Earth balance out in a way that lets a spacecraft stay lined up between them, about 1.5 million kilometres from us. From there, the Sun is always behind the satellite, so Earth always looks like a fully lit 'full Earth'.",
+"DSCOVR carries a camera called EPIC, and it has sent back many full-disc photos of the planet each day, showing clouds swirling, deserts glowing and the planet turning. It has caught things almost nobody had seen before: the Moon's far side drifting across the face of the Earth, and the dark shadow of a solar eclipse sliding over the continents.",
+"The idea for this kind of whole-Earth view goes back to the famous 'Blue Marble' photo taken by the Apollo 17 crew in 1972. That photo inspired millions of people to see our planet as one fragile home. The satellite also does serious work: it watches the solar wind and gives us early warnings of space weather heading our way."]},
+{t:"evo",img:"butterfly",cr:"OpenCV sample photo",title:"A butterfly can remember what it learned as a caterpillar",hook:"Inside the chrysalis, the caterpillar almost completely melts down. Somehow, a memory survives the soup.",
+g:{q:"What happens to most of a caterpillar's body inside the chrysalis?",o:["It just grows wings on the outside","It breaks down into a kind of cell soup and rebuilds","It sleeps without changing"],a:1,y:"Yes! Most tissues are digested and rebuilt from small groups of cells."},
+wow:["2008","the year scientists proved memory survives metamorphosis"],
+b:["Metamorphosis is one of nature's wildest tricks. Inside the chrysalis, the caterpillar releases enzymes that digest much of its own body. What's left are small clusters of cells called imaginal discs, which already 'know' how to build wings, legs, eyes and antennae, and they use the soup as building material.",
+"So scientists wondered: if the body is rebuilt, does the adult remember anything from its caterpillar life? In 2008 a team at Georgetown University tested this with tobacco hornworms, caterpillars that become moths. They taught the caterpillars to avoid a certain smell by pairing it with a mild shock.",
+"After metamorphosis, the adult moths still avoided that smell. The memory had survived, as long as the caterpillars were trained late enough in their development. This suggests that parts of the nervous system are kept, not melted, carrying information across the transformation.",
+"It also helps explain how some insects can lay eggs on the same plant they ate as young. Butterflies, like the swallowtail in the photo, taste with their feet, and the caterpillar's experience may help guide the adult. A complete makeover, with a few memories packed for the trip."]},
+{t:"veg",img:"F13",cr:"Photo: Amy Stephenson · CC BY-SA 2.0 · Wikimedia Commons (seitan)",title:"Tofu, tempeh and seitan are having their moment",hook:"In the UK, simple plant proteins are growing fast, and supermarkets are noticing.",
+g:{q:"Which plant-based food grew fastest at the UK's biggest supermarket?",o:["Plant-based mince, up nearly 25%","Vegan cheese, up 2%","Plant milk, down"],a:0,y:"Yes! Plant-based mince jumped almost a quarter in a year."},
+wow:["+25%","plant-based mince sales at Tesco in a year"],
+b:["After a couple of quieter years for plant-based food, there's encouraging news from the UK. Tesco, the country's biggest supermarket, reported that sales of plant-based mince rose by nearly 25 percent over the last year, and simple plant proteins like tofu, tempeh and seitan grew by 12 percent.",
+"The Vegan Society welcomed the numbers and pointed out an interesting trend: alongside meat alternatives, whole, recognisable foods are growing quickly. Brands built around vegetables and short ingredient lists are leading the way. The Tofoo Co., for example, saw its sales rise 13.6 percent in 2025.",
+"Tofu has a long history. It was being made in China around 2,000 years ago, using a process a bit like cheese-making: soy milk is curdled and pressed into blocks. Tempeh comes from Indonesia, where cooked soybeans are fermented with a friendly mould that binds them into a firm cake. Seitan, made from wheat gluten, was developed by Buddhist cooks in East Asia centuries ago.",
+"Ancient foods, rediscovered in modern kitchens. And for the planet, it's a great swap: large studies have found that diets built around plants need much less land and produce far fewer emissions than diets heavy in meat."]},
+{t:"evo",img:"fish",cr:"OpenCV sample illustration",title:"Your hiccups might be a leftover from your fish ancestors",hook:"Deep in your body you carry clues that your great-great-…-grandparents lived in water.",
+g:{q:"Which animal has a breathing reflex that scientists compare to human hiccups?",o:["Tadpoles","Eagles","Spiders"],a:0,y:"Yes! Tadpoles gulp water over their gills with a movement very like a hiccup."},
+wow:["375 million","years ago, fish began crawling onto land"],
+b:["Around 375 million years ago, some fish in shallow waters began pushing themselves around with sturdy fins. In 2004, scientists in the Canadian Arctic found a beautiful example: Tiktaalik, a fish with a neck, a flat head and fins that had bones like a shoulder, elbow and wrist. Every land animal with four limbs, including you, descends from creatures like it.",
+"That ancestry left traces in our bodies. Take the nerve that controls your diaphragm, the main breathing muscle. It starts in your neck and takes a long route down to your chest. In fish, the equivalent nerve only had to go a short distance to the gills, and as our bodies evolved, it kept the old path and got stretched.",
+"Hiccups may be another souvenir. A hiccup is a sudden gulp of air while your vocal cords snap shut. Some scientists have suggested this is linked to an ancient reflex that tadpoles still use: they pump water over their gills while closing their windpipe so the water doesn't reach their lungs. Our brains may have kept a version of that circuit.",
+"It's still a hypothesis, but a fun one. The palaeontologist Neil Shubin wrote a whole book about these clues, called 'Your Inner Fish'. So next time you hiccup, say hello to your ancestors."]}
+];
+let ALL=F.slice();
+const START=new Date(2026,11,8);
+const DAY=864e5;
+const pad=n=>String(n).padStart(2,"0");
+const key=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const dayIdx=Math.max(0,Math.round((today-START)/DAY));
+const mod=i=>((i%ALL.length)+ALL.length)%ALL.length;
+const factFor=i=>ALL[mod(i)];
+const S=(()=>{try{return JSON.parse(localStorage.getItem("dw1")||"{}")}catch(e){return{}}})();
+S.seen=S.seen||{};S.fav=S.fav||{};S.wow=S.wow||{};S.ans=S.ans||{};
+const save=()=>{try{localStorage.setItem("dw1",JSON.stringify(S))}catch(e){}};
+S.seen[key(today)]=1;save();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let cur=dayIdx,filter="all",lim=36;
+const $=id=>document.getElementById(id);
+
+
+const COV={space:["#141a4a","#2b3590"],evo:["#17663a","#2b8f55"],sci:["#0a6475","#128aa0"],hist:["#a4560f","#cf7a22"],ppl:["#b52d5e","#e0548a"],veg:["#3f7f1a","#62aa2f"],screen:["#7a1426","#b02a42"],lang:["#4a2f8f","#6f50c9"]};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function cover(f){
+  let h=0;for(const ch of f.title)h=(h*31+ch.charCodeAt(0))|0;const r=rng(h),c=COV[f.t]||COV.sci,R=(a,b)=>a+r()*(b-a);let m="";
+  const W=800,H=600;
+  if(f.t==="space"){for(let i=0;i<90;i++)m+=`<circle cx="${R(0,W)|0}" cy="${R(0,H)|0}" r="${R(.6,2.4).toFixed(1)}" fill="#fff" opacity="${R(.3,1).toFixed(2)}"/>`;
+    const x=R(480,680),y=R(110,220),pr=R(55,95);m+=`<circle cx="${x}" cy="${y}" r="${pr}" fill="#ffc933"/><circle cx="${x+pr*.25}" cy="${y-pr*.2}" r="${pr*.8}" fill="#ffdf7a" opacity=".5"/><ellipse cx="${x}" cy="${y}" rx="${pr*1.8}" ry="${pr*.42}" fill="none" stroke="#fff" stroke-width="6" opacity=".75" transform="rotate(-18 ${x} ${y})"/>`}
+  if(f.t==="evo"||f.t==="veg"){for(let i=0;i<14;i++){const x=R(0,W),y=R(0,H),s=R(30,80),a=R(0,360);m+=`<path d="M0 0C${s*.5} ${-s*.45} ${s*1.4} ${-s*.35} ${s*1.8} 0C${s*1.4} ${s*.35} ${s*.5} ${s*.45} 0 0Z" fill="${r()>.5?"#fff":"#ffc933"}" opacity="${R(.12,.32).toFixed(2)}" transform="translate(${x|0} ${y|0}) rotate(${a|0})"/>`}
+    if(f.t==="evo"){let d="M620 170";for(let a=0;a<15;a+=.3){const rr=6+a*6;d+=` L${(620+rr*Math.cos(a)).toFixed(1)} ${(170+rr*Math.sin(a)).toFixed(1)}`}m+=`<path d="${d}" fill="none" stroke="#ffc933" stroke-width="9" stroke-linecap="round"/>`}
+    else for(let i=0;i<5;i++)m+=`<circle cx="${560+i*42}" cy="${160+Math.sin(i)*14}" r="20" fill="#b7e36a"/>`}
+  if(f.t==="sci"){for(let y=0;y<H+60;y+=52)for(let x=(y/52%2)*30;x<W+60;x+=60)if(r()>.55)m+=`<polygon points="${[0,1,2,3,4,5].map(k=>(x+26*Math.cos(k*Math.PI/3)).toFixed(0)+","+(y+26*Math.sin(k*Math.PI/3)).toFixed(0)).join(" ")}" fill="none" stroke="#fff" stroke-width="2" opacity=".22"/>`;
+    for(let k=0;k<3;k++)m+=`<ellipse cx="620" cy="170" rx="120" ry="40" fill="none" stroke="#ffc933" stroke-width="6" transform="rotate(${k*60} 620 170)"/>`;m+=`<circle cx="620" cy="170" r="18" fill="#fff"/>`}
+  if(f.t==="hist"){for(let i=0;i<5;i++){const x=470+i*62;m+=`<rect x="${x}" y="110" width="34" height="190" fill="#fff" opacity=".85"/><rect x="${x-8}" y="96" width="50" height="16" fill="#fff"/>`}
+    m+=`<polygon points="450,96 740,96 595,40" fill="#ffc933"/><rect x="450" y="300" width="290" height="16" fill="#fff"/>`;for(let i=0;i<30;i++)m+=`<circle cx="${R(0,W)|0}" cy="${R(330,H)|0}" r="${R(2,6)|0}" fill="#fff" opacity=".15"/>`}
+  if(f.t==="ppl"){for(let i=0;i<9;i++){const x=R(420,760),y=R(70,300),s=R(.6,1.3);m+=`<g transform="translate(${x|0} ${y|0}) scale(${s.toFixed(2)})" opacity="${R(.55,1).toFixed(2)}"><circle r="22" cy="-30" fill="#fff"/><path d="M-36 40a36 40 0 0 1 72 0z" fill="#ffc933"/></g>`}
+    for(let i=0;i<8;i++){const x=R(0,W),y=R(0,H);m+=`<path d="M${x|0} ${y|0}c-10-14-30-4-20 12l20 18 20-18c10-16-10-26-20-12z" fill="#fff" opacity=".18"/>`}}
+  if(f.t==="screen"){m+=`<polygon points="700,0 560,420 840,420" fill="#ffc933" opacity=".18"/><rect x="0" y="60" width="${W}" height="90" fill="#111" opacity=".55"/>`;for(let x=10;x<W;x+=46){m+=`<rect x="${x}" y="68" width="24" height="14" rx="3" fill="#fff" opacity=".7"/><rect x="${x}" y="128" width="24" height="14" rx="3" fill="#fff" opacity=".7"/>`}
+    for(let i=0;i<14;i++)m+=`<circle cx="${R(0,W)|0}" cy="${R(170,H)|0}" r="${R(1.5,4).toFixed(1)}" fill="#ffc933" opacity=".7"/>`}
+  if(f.t==="lang"){const g="AbÑçßΩжあ字한ü@&?¿ñéΣλאو".split("");for(let i=0;i<26;i++)m+=`<text x="${R(0,W)|0}" y="${R(30,H)|0}" font-size="${R(26,90)|0}" fill="${r()>.7?"#ffc933":"#fff"}" opacity="${R(.15,.5).toFixed(2)}" font-family="Young Serif,serif">${g[(r()*g.length)|0]}</text>`}
+  const n=(f.wow&&f.wow[0])||"",fs=Math.max(60,Math.min(150,1300/Math.max(4,n.length)));
+  return `<svg class="ill" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Cover illustration"><defs><linearGradient id="g${f.t}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient></defs><rect width="${W}" height="${H}" fill="url(#g${f.t})"/>${m}<text x="44" y="${H-95}" font-family="Young Serif,Georgia,serif" font-size="${fs|0}" fill="#fff">${n}</text></svg>`;
+}
+function header(){
+  $("dNum").textContent=today.getDate();
+  $("dWeek").textContent=today.toLocaleDateString("en-GB",{weekday:"long"});
+  $("dMonth").textContent=today.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
+  let s=0,d=new Date(today);while(S.seen[key(d)]){s++;d=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1)}
+  $("streak").textContent=s;$("streak").parentNode.lastChild.textContent=s===1?" day":" days";
+  $("count").textContent=Math.min(dayIdx+1,ALL.length);
+}
+function pic(f){return f.img?`<img src="img/${f.img}.webp" alt="">`:(f.svg||cover(f))}
+function render(anim){
+  const f=factFor(cur),c=T[f.t],d=new Date(START.getTime()+cur*DAY),k="f"+mod(cur);
+  const words=f.b.join(" ").split(/\s+/).length,ans=S.ans[k];
+  const p=$("page");p.style.setProperty("--c",`var(${c[1]})`);
+  p.innerHTML=`<div class="ph">${pic(f)}<span class="tag">${c[0]}</span>${f.cr?`<span class="cred">${esc(f.cr)}</span>`:""}</div>
+  <div class="inner"><h2>${f.title}</h2><p class="hook">${f.hook}</p>
+  <div class="meta"><span>${cur===dayIdx?"Today's page":"Page from "+d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})}</span><span>${Math.max(1,Math.round(words/200))} min read</span></div>
+  <div class="guess"><h3>Guess first</h3><p style="margin:8px 0 0">${f.g.q}</p>
+  <div class="opts">${f.g.o.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join("")}</div>
+  <p class="verdict" id="verdict"></p>${ans==null?`<button class="skip" id="skip">Skip and just read</button>`:""}</div>
+  <div class="read ${ans==null?"locked":""}" id="read">
+  <div class="wow"><b>${f.wow[0]}</b><span>${f.wow[1]}</span></div>
+  ${f.b.map(x=>`<p>${x}</p>`).join("")}
+  ${f.try?`<div class="try">${f.try}</div>`:""}
+  <div class="acts"><button class="btn" id="shareB">Share card</button><button class="btn ${S.wow[k]?"on":""}" id="wowB">Mind blown${S.wow[k]?"!":""}</button><button class="btn ${S.fav[k]?"on":""}" id="favB">${S.fav[k]?"★ Saved":"☆ Save"}</button>${cur!==dayIdx?`<button class="btn main" id="backB">Back to today</button>`:""}</div>
+  </div></div>`;
+  if(anim){p.classList.remove("tear");void p.offsetWidth;p.classList.add("tear")}
+  const show=(i)=>{p.querySelectorAll(".opt").forEach(b=>{b.disabled=true;const j=+b.dataset.i;if(j===f.g.a)b.classList.add("right");else if(j===i)b.classList.add("wrong")});
+    $("verdict").textContent=i==null?"":(i===f.g.a?"Nailed it! ":"Good guess, but no. ")+f.g.y;$("read").classList.remove("locked");$("skip")&&$("skip").remove()};
+  if(ans!=null)show(ans===-1?null:ans);
+  p.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{S.ans[k]=+b.dataset.i;save();show(+b.dataset.i);emit("answer",{right:+b.dataset.i===f.g.a,today:cur===dayIdx,t:f.t})});
+  $("skip")&&($("skip").onclick=()=>{S.ans[k]=-1;save();show(null);emit("answer",{right:null,today:cur===dayIdx,t:f.t})});
+  $("wowB").onclick=()=>{S.wow[k]=!S.wow[k];save();render();emit("wow",{on:S.wow[k],t:f.t})};
+  $("favB").onclick=()=>{S.fav[k]=!S.fav[k];save();render();shelf()};
+  $("backB")&&($("backB").onclick=()=>{cur=dayIdx;render(true);shelf();scrollTo({top:0,behavior:"smooth"})});
+  emit("render",{f,k,cur,today:cur===dayIdx,anim:!!anim});
+}
+function shelf(){
+  const fs=[["all","All"],["fav","★ Saved"],...Object.entries(T).map(([k,v])=>[k,v[0]])];
+  $("filters").innerHTML=fs.map(([k,v])=>`<button class="chip ${filter===k?"on":""}" data-f="${k}">${v}</button>`).join("");
+  $("filters").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{filter=b.dataset.f;lim=36;shelf()});
+  let out=[];
+  let n=0,more=false;
+  for(let i=dayIdx;i>=Math.max(0,dayIdx-ALL.length+1);i--){
+    const f=factFor(i),k="f"+mod(i);
+    if(filter==="fav"&&!S.fav[k])continue;
+    if(filter!=="all"&&filter!=="fav"&&f.t!==filter)continue;
+    if(n++>=lim){more=true;break}
+    const d=new Date(START.getTime()+i*DAY);
+    out.push(`<button class="tile ${i===cur?"cur":""}" data-i="${i}" style="--c:var(${T[f.t][1]})">${pic(f)}<div><small>${i===dayIdx?"Today":d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})} · ${T[f.t][0]}</small>${f.title}</div></button>`);
+  }
+  if(filter==="all"){for(let j=1;j<=3;j++){const d=new Date(START.getTime()+(dayIdx+j)*DAY);
+    out.push(`<div class="tile lock"><div><span>?</span>Unlocks ${d.toLocaleDateString("en-GB",{weekday:"long"})}</div></div>`)}}
+  $("grid").innerHTML=(out.join("")||`<p class="sub">Nothing here yet. Tap ☆ Save on a page you love.</p>`)+(more?`<button class="btn" id="moreB" style="grid-column:1/-1">Show older pages</button>`:"");
+  $("moreB")&&($("moreB").onclick=()=>{lim+=36;shelf()});
+  $("grid").querySelectorAll("button.tile").forEach(b=>b.onclick=()=>{cur=+b.dataset.i;render(true);shelf();scrollTo({top:0,behavior:"smooth"})});
+}
+const emit=(n,d)=>{try{dispatchEvent(new CustomEvent("dw:"+n,{detail:d}))}catch(e){}};
+window.DW={S,save,T,START,DAY,key,today,esc,pic,factFor,mod,get dayIdx(){return dayIdx},get cur(){return cur},get ALL(){return ALL},go:i=>{cur=i;render(true);shelf();scrollTo({top:0,behavior:"smooth"})}};
+header();render(true);shelf();
+fetch("data.json").then(r=>r.json()).then(a=>{
+  ALL=F.concat(a.map(x=>({t:x[0],title:esc(x[1]),hook:esc(x[2]),g:{q:esc(x[3]),o:x[4].map(esc),a:x[5],y:esc(x[6])},wow:[esc(x[7]),esc(x[8])],b:x[9].map(esc),img:x[10]||"",cr:x[11]||""})));
+  header();render(false);shelf();emit("data",{});
+}).catch(()=>{});
+
+/* Bonus pages written live by Claude */
+let bt="space";
+const bts=()=>{$("bTopics").innerHTML=Object.entries(T).map(([k,v])=>`<button class="chip ${bt===k?"on":""}" data-t="${k}">${v[0]}</button>`).join("");
+  $("bTopics").querySelectorAll(".chip").forEach(b=>b.onclick=()=>{bt=b.dataset.t;bts()})};
+(async()=>{
+  let sample=null;try{sample=await window.claude?.use?.("sample")}catch(e){}
+  if(!sample)return;
+  $("bonus").hidden=false;bts();
+  let busy=false;
+  $("bGo").onclick=async()=>{
+    if(busy)return;busy=true;$("bGo").textContent="Writing…";
+    const o=$("bOut");o.style.display="block";o.textContent="Claude is thinking of something wonderful…";
+    const avoid=F.map(f=>f.title).join("; ");
+    const prompt=`Write one "fact of the day" page for a cheerful daily app. Topic: ${T[bt][0]}. Rules: only positive, uplifting, true and well-established information; no bad news, no tragedies, no sports. If the topic is vegan news, focus on encouraging, real developments you are confident about. Light, friendly English for an adult reader, about 220 words, in 3 or 4 short paragraphs, with concrete names, dates and numbers you are sure of. Avoid these already-used stories: ${avoid}. Reply with JSON only: {"title":"...","hook":"one sentence","paragraphs":["..."],"number":"short big number","numberLabel":"what the number means"}`;
+    try{
+      const r=await sample(prompt,{modelTier:"default",cache:false});
+      const m=r.text.match(/\{[\s\S]*\}/);const j=JSON.parse(m?m[0]:r.text);
+      o.innerHTML=`<h3>${esc(j.title)}</h3><p style="color:var(--soft)">${esc(j.hook)}</p><div class="wow" style="--c:var(${T[bt][1]})"><b>${esc(j.number||"")}</b><span>${esc(j.numberLabel||"")}</span></div>${(j.paragraphs||[]).map(x=>`<p>${esc(x)}</p>`).join("")}<p class="note">Written live by Claude, without a photo. Double-check anything surprising before you share it.</p>`;
+    }catch(e){o.textContent=e&&e.code==="rate_limited"?"Lots of curiosity today! Try again in a little while.":"That didn't work this time. Try again in a moment."}
+    busy=false;$("bGo").textContent="Write me another one";
+  };
+})();
+}
+</script>
+<script src="extras.js"></script>
+</body>
+</html>
